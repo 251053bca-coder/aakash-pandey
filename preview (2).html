@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+
+<!-- iPhone Responsive -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<!-- iPhone Fullscreen -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<title>AAKASH PANDEY CALCULATOR</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#ff0080,#7928ca,#2af598);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:15px;
+}
+
+.container{
+    width:100%;
+    max-width:380px;
+}
+
+.calculator{
+    background:#111;
+    padding:20px;
+    border-radius:30px;
+    box-shadow:0 0 30px rgba(0,0,0,0.5);
+}
+
+.title{
+    text-align:center;
+    color:white;
+    font-size:30px;
+    margin-bottom:18px;
+    font-weight:bold;
+    letter-spacing:1px;
+}
+
+#display{
+    width:100%;
+    height:80px;
+    border:none;
+    outline:none;
+    border-radius:20px;
+    margin-bottom:20px;
+    padding:15px;
+    font-size:34px;
+    text-align:right;
+    background:#f1f1f1;
+    color:#111;
+}
+
+.buttons{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:12px;
+}
+
+button{
+    height:68px;
+    border:none;
+    border-radius:20px;
+    font-size:24px;
+    cursor:pointer;
+    color:white;
+    font-weight:bold;
+    transition:0.15s;
+    -webkit-tap-highlight-color:transparent;
+}
+
+button:active{
+    transform:scale(0.92);
+}
+
+.number{
+    background:#6c63ff;
+}
+
+.operator{
+    background:#ff9800;
+}
+
+.equal{
+    background:#00c853;
+}
+
+.clear{
+    background:#ff1744;
+}
+
+.back{
+    background:#03a9f4;
+}
+
+button:hover{
+    opacity:0.9;
+}
+
+.history{
+    margin-top:20px;
+    background:white;
+    border-radius:25px;
+    padding:15px;
+    max-height:220px;
+    overflow-y:auto;
+}
+
+.history h2{
+    text-align:center;
+    margin-bottom:10px;
+    color:#333;
+    font-size:22px;
+}
+
+.history p{
+    padding:10px;
+    border-bottom:1px solid #ddd;
+    font-size:18px;
+    color:#222;
+}
+
+/* iPhone Safe Area */
+@supports (padding:max(0px)){
+    body{
+        padding-left:max(15px, env(safe-area-inset-left));
+        padding-right:max(15px, env(safe-area-inset-right));
+        padding-top:max(15px, env(safe-area-inset-top));
+        padding-bottom:max(15px, env(safe-area-inset-bottom));
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="calculator">
+
+<div class="title">AAKASH PANDEY CALCULATOR</div>
+
+<input type="text" id="display" readonly>
+
+<div class="buttons">
+
+<button class="clear" onclick="clearDisplay()">C</button>
+<button class="back" onclick="backspace()">⌫</button>
+<button class="operator" onclick="append('/')">÷</button>
+<button class="operator" onclick="append('*')">×</button>
+
+<button class="number" onclick="append('7')">7</button>
+<button class="number" onclick="append('8')">8</button>
+<button class="number" onclick="append('9')">9</button>
+<button class="operator" onclick="append('-')">−</button>
+
+<button class="number" onclick="append('4')">4</button>
+<button class="number" onclick="append('5')">5</button>
+<button class="number" onclick="append('6')">6</button>
+<button class="operator" onclick="append('+')">+</button>
+
+<button class="number" onclick="append('1')">1</button>
+<button class="number" onclick="append('2')">2</button>
+<button class="number" onclick="append('3')">3</button>
+<button class="equal" onclick="calculate()">=</button>
+
+<button class="number" onclick="append('0')">0</button>
+<button class="number" onclick="append('.')">.</button>
+<button class="number" onclick="append('00')">00</button>
+<button class="operator" onclick="append('%')">%</button>
+
+</div>
+
+</div>
+
+<div class="history">
+    <h2>History</h2>
+    <div id="historyList"></div>
+</div>
+
+</div>
+
+<script>
+
+let display = document.getElementById("display");
+let historyList = document.getElementById("historyList");
+
+function append(value){
+    display.value += value;
+}
+
+function clearDisplay(){
+    display.value = "";
+}
+
+function backspace(){
+    display.value = display.value.slice(0,-1);
+}
+
+function calculate(){
+
+    try{
+
+        let expression = display.value;
+
+        let result = Function('"use strict"; return (' + expression + ')')();
+
+        display.value = result;
+
+        saveHistory(expression + " = " + result);
+
+        localStorage.setItem("history", historyList.innerHTML);
+
+    }
+    catch{
+        display.value = "Error";
+    }
+}
+
+function saveHistory(text){
+
+    let p = document.createElement("p");
+    p.innerText = text;
+
+    historyList.prepend(p);
+
+}
+
+window.onload = function(){
+    historyList.innerHTML = localStorage.getItem("history") || "";
+}
+
+</script>
+
+</body>
+</html>
